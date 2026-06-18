@@ -1,0 +1,17 @@
+{
+  "name": "fc-mobile-3d-arcade",
+  "version": "1.0.0",
+  "description": "Telegram 11v11 Multiplayer Football Arcade Game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "bot": "node bot.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "node-telegram-bot-api": "^0.64.0",
+    "ws": "^8.14.2"
+  },
+  "author": "Antigravity",
+  "license": "MIT"
+}

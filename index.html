@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC Mobile 3D Arcade</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Game Container (Canvas will be injected here) -->
+    <div id="game-container"></div>
+
+    <!-- UI Overlay Screens -->
+    <div id="ui-layer">
+        
+        <!-- MAIN / LOBBY MENU -->
+        <div id="main-menu" class="menu-card active">
+            <h1 class="game-title">FC MOBILE <span class="neon-text">3D</span></h1>
+            <p class="game-subtitle">Telegram Edition</p>
+
+            <!-- Player Profile & Nickname -->
+            <div class="profile-box">
+                <label for="player-nickname">Ismingiz:</label>
+                <input type="text" id="player-nickname" class="custom-input" placeholder="Ismingizni kiriting..." maxlength="12">
+                
+                <div class="friend-box-container" style="margin-top: 12px; text-align: left;">
+                    <label for="friend-nickname">Do'stingiz (Friend):</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="friend-nickname" class="custom-input" placeholder="Do'stingiz ismi..." maxlength="12" style="flex: 1;">
+                        <button id="btn-add-friend" class="menu-btn secondary mini-btn" style="margin: 0; padding: 10px; height: auto;">Birlashish</button>
+                    </div>
+                    <div id="team-info-display" class="team-info-text" style="font-size: 0.9rem; margin-top: 6px; color: #00f3ff; font-weight: bold;">Jamoangiz: Kutilmoqda...</div>
+                </div>
+            </div>
+            
+            <div class="menu-options">
+                <!-- Pochta (Inbox) System -->
+                <div class="pochta-panel">
+                    <h3>✉️ Pochta & Xabarlar</h3>
+                    <div class="pochta-list" id="pochta-list-container">
+                        <div class="pochta-item empty">Pochta qutisi bo'sh. Server yaratilganda taklifnomalar shu yerda ko'rinadi.</div>
+                    </div>
+                </div>
+
+                <button id="btn-create-lobby" class="menu-btn primary">🌐 Server yaratish (Lobby)</button>
+                
+                <!-- Active Lobby Directory -->
+                <div class="server-directory">
+                    <h3>Aktiv Serverlar</h3>
+                    <div class="server-list" id="active-servers-container">
+                        <div class="no-servers">Hozircha faol serverlar yo'q. Birinchi bo'lib yarating!</div>
+                    </div>
+                </div>
+
+                <div class="divider-text">yoki oflayn o'ynang</div>
+
+                <button id="btn-offline-mode" class="menu-btn secondary">🎮 11v11 Oflayn o'yin (AI ga qarshi)</button>
+                <button id="btn-shootout-mode" class="menu-btn secondary">🎯 Penaltilar Seriyasi</button>
+                
+                <div class="extra-options">
+                    <button id="btn-settings" class="menu-btn secondary mini-btn">Sozlamalar</button>
+                    <button id="btn-instructions" class="menu-btn secondary mini-btn">Boshqarish</button>
+                </div>
+            </div>
+            
+            <div class="footer-note">Google DeepMind Antigravity tomonidan yaratildi</div>
+        </div>
+
+        <!-- WAITING LOBBY SCREEN -->
+        <div id="waiting-lobby" class="menu-card hidden">
+            <h2 class="section-title">Kutish Zali</h2>
+            <p class="lobby-note">Do'stlaringiz va raqiblar ulanishini kuting.</p>
+
+            <div class="lobby-code-box">
+                <span>Lobby Kodi:</span>
+                <span id="display-lobby-code" class="neon-text-cyan">LOBBY1</span>
+            </div>
+
+            <div class="player-slots-2v2">
+                <div class="team-slot-column">
+                    <h4 class="team-title-red">1-Jamoa</h4>
+                    <div class="slot">
+                        <span class="slot-icon">👑</span>
+                        <span id="slot-host-name" class="slot-name">Host (Kutilmoqda)</span>
+                    </div>
+                    <div class="slot">
+                        <span class="slot-icon">👥</span>
+                        <span id="slot-host-friend-name" class="slot-name waiting">Do'sti kutilmoqda...</span>
+                    </div>
+                </div>
+                <div class="slot-divider-vs">vs</div>
+                <div class="team-slot-column">
+                    <h4 class="team-title-blue">2-Jamoa</h4>
+                    <div class="slot">
+                        <span class="slot-icon">👥</span>
+                        <span id="slot-guest-name" class="slot-name waiting">Guest kutilmoqda...</span>
+                    </div>
+                    <div class="slot">
+                        <span class="slot-icon">👥</span>
+                        <span id="slot-guest-friend-name" class="slot-name waiting">Do'sti kutilmoqda...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-options">
+                <button id="btn-invite-friend" class="menu-btn primary">✉️ Jamoaga taklif qilish</button>
+                <button id="btn-cancel-lobby" class="menu-btn secondary">Serverni yopish</button>
+            </div>
+        </div>
+
+        <!-- SETTINGS MENU -->
+        <div id="settings-menu" class="menu-card hidden">
+            <h2 class="section-title">Sozlamalar</h2>
+            
+            <div class="settings-options">
+                <div class="setting-item">
+                    <span>Ovoz Effekti</span>
+                    <label class="switch">
+                        <input type="checkbox" id="setting-sound" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>Tribuna Shovqini</span>
+                    <label class="switch">
+                        <input type="checkbox" id="setting-crowd" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <span>Match Davomiyligi</span>
+                    <select id="setting-duration" class="custom-select">
+                        <option value="60">1 Daqiqa</option>
+                        <option value="120" selected>2 Daqiqa</option>
+                        <option value="180">3 Daqiqa</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <span>Grafika Sifati</span>
+                    <select id="setting-graphics" class="custom-select">
+                        <option value="high">Yuqori (Soyalar bilan)</option>
+                        <option value="low">Past (Silliq)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="btn-settings-back" class="menu-btn secondary">Orqaga</button>
+        </div>
+
+        <!-- INSTRUCTIONS MENU -->
+        <div id="instructions-menu" class="menu-card hidden">
+            <h2 class="section-title">Qanday O'ynaladi?</h2>
+            
+            <div class="instructions-content">
+                <div class="instruction-block">
+                    <h3>11v11 Tezkor Match</h3>
+                    <p><strong>Boshqarish:</strong> <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> yoki <span class="keys-arrow">Yo'nalish tugmalari</span> yordamida o'z jamoangiz sardorini boshqaring.</p>
+                    <p><strong>Tezlanish (Sprint):</strong> Harakat vaqtida tezlanish avtomatik bo'ladi.</p>
+                    <p><strong>To'pni tepish (Kick):</strong> <span class="key">Spacebar (Probel)</span> yoki sichqoncha bilan <span class="key">Chap tugma</span>ni bosing. To'p siz yugurib ketayotgan tomonga tepiladi.</p>
+                    <p><strong>Jamoadosh Botlar:</strong> Maydondagi qolgan 10 ta o'yinchi bot bo'lib, ular to'pni olib qo'yish, uzatish va darvozaga zarba berishga harakat qilishadi.</p>
+                </div>
+
+                <div class="instruction-block">
+                    <h3>Penaltilar Seriyasi</h3>
+                    <p><strong>Zarba berishda:</strong> Sichqoncha bilan darvozaning xohlagan qismiga mo'ljal oling va <span class="key">Chap tugma</span>ni bosing.</p>
+                    <p><strong>Darvozabonlikda:</strong> To'p tepilganida dive qilish uchun <span class="key">A</span> (Chap), <span class="key">S</span> (O'rta), <span class="key">D</span> (O'ng) tugmalarini bosing.</p>
+                </div>
+            </div>
+
+            <button id="btn-instructions-back" class="menu-btn secondary">Tushunarli</button>
+        </div>
+
+        <!-- GAME HUD (IN-GAME SCREEN) -->
+        <div id="game-hud" class="hud-container hidden">
+            <div class="hud-header">
+                <!-- Scoreboard -->
+                <div class="scoreboard-glass">
+                    <div class="hud-team player">
+                        <span class="hud-flag" id="hud-player-flag">🔴</span>
+                        <span class="hud-team-name" id="hud-player-name">HOST</span>
+                    </div>
+                    <div class="hud-score">
+                        <span id="score-player">0</span>
+                        <span class="score-separator">:</span>
+                        <span id="score-opponent">0</span>
+                    </div>
+                    <div class="hud-team opponent">
+                        <span class="hud-team-name" id="hud-opponent-name">GUEST</span>
+                        <span class="hud-flag" id="hud-opponent-flag">🔵</span>
+                    </div>
+                </div>
+
+                <!-- Timer & Match State -->
+                <div class="hud-timer-glass">
+                    <div id="hud-time">02:00</div>
+                    <div id="hud-period" class="neon-text-cyan">1-TAYM</div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="hud-controls">
+                    <button id="btn-hud-pause" class="hud-icon-btn">⏸</button>
+                </div>
+            </div>
+
+            <!-- Game notifications (e.g. GOAL!!! or KICK OFF) -->
+            <div id="game-toast" class="toast-hidden">GOOL!!!</div>
+
+            <!-- Online status indicator -->
+            <div class="hud-bottom">
+                <div class="hud-connection-status">
+                    <span class="status-dot green"></span>
+                    <span id="connection-status-text">Lokal O'yin</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PENALTY HUD OVERLAY -->
+        <div id="penalty-hud" class="penalty-overlay hidden">
+            <div class="penalty-banner">
+                <h2 id="penalty-title">Sizning zarbangiz</h2>
+                <p id="penalty-score-display">Penaltilar: 0 - 0</p>
+            </div>
+            
+            <div class="penalty-indicators">
+                <div class="shot-sequence" id="penalty-shots-player"></div>
+                <div class="shot-sequence" id="penalty-shots-opponent"></div>
+            </div>
+
+            <div id="penalty-action-prompt" class="action-prompt">Darvozaning istalgan qismiga bosing...</div>
+        </div>
+
+        <!-- PAUSE MENU -->
+        <div id="pause-menu" class="menu-card hidden">
+            <h2 class="section-title">O'yin To'xtatildi</h2>
+            <div class="menu-options">
+                <button id="btn-resume" class="menu-btn primary">Davom ettirish</button>
+                <button id="btn-restart" class="menu-btn secondary">Qaytadan boshlash</button>
+                <button id="btn-quit" class="menu-btn secondary">Bosh menyuga qaytish</button>
+            </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div id="gameover-menu" class="menu-card hidden">
+            <h1 id="gameover-title" class="neon-text-red">O'YIN TUGADI</h1>
+            <p id="gameover-result" class="game-subtitle">G'alaba!</p>
+            
+            <div class="stats-glass" id="match-stats">
+                <div class="stat-row">
+                    <span class="stat-label">To'p egaligi</span>
+                    <span class="stat-val" id="stat-possession">50% / 50%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Zarbalar soni</span>
+                    <span class="stat-val" id="stat-shots">5 / 3</span>
+                </div>
+            </div>
+
+            <div class="menu-options">
+                <button id="btn-go-replay" class="menu-btn primary">Yana o'ynash</button>
+                <button id="btn-go-menu" class="menu-btn secondary">Bosh menyu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Script Files -->
+    <script src="audio.js"></script>
+    <script src="textures.js"></script>
+    <script src="physics.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
